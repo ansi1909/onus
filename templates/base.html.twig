@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Onus - Sistema Logístico Web3{% endblock %}</title>
+        
+        {# Aquí le decimos a Symfony que cargue los estilos CSS de Vite/Tailwind #}
+        {% block stylesheets %}
+            {{ vite_entry_link_tags('app') }}
+        {% endblock %}
+    </head>
+    <body class="bg-slate-900 text-slate-200 min-h-screen">
+        
+        {# Este es el "lienzo en blanco" donde Vue va a inyectar todo nuestro diseño #}
+        <div id="app"></div> 
+
+        {# Aquí le decimos a Symfony que cargue el motor de Vue 3 #}
+        {% block javascripts %}
+            {{ vite_entry_script_tags('app') }}
+        {% endblock %}
+    </body>
+</html>

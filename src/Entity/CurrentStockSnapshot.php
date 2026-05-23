@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Repository\CurrentStockSnapshotRepository;
 
 #[ORM\Entity(repositoryClass: CurrentStockSnapshotRepository::class)]
+#[ORM\Table(name: 'current_stock_snapshots')]
 class CurrentStockSnapshot
 {
     #[ORM\Id]

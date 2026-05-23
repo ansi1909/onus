@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\Uuid;
+use App\Service\AiConsultantService;
 
 class InventoryController extends AbstractController
 {
@@ -107,5 +108,114 @@ class InventoryController extends AbstractController
             $em->getConnection()->rollBack();
             return $this->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    #[Route('/api/products', name: 'api_products_list', methods: ['GET'])]
+    public function listProducts(EntityManagerInterface $em): JsonResponse
+    {
+        $products = $em->getRepository(Product::class)->findAll();
+        $data = [];
+        foreach ($products as $product) {
+            $data[] = [
+                'id' => $product->getId(),
+                'sku' => $product->getSku(),
+                'name' => $product->getName(),
+                'description' => $product->getDescription(),
+                'unit_measure' => $product->getUnitMeasure(),
+            ];
+        }
+        return $this->json($data);
+    }
+
+    #[Route('/api/inventory/events', name: 'api_inventory_events_list', methods: ['GET'])]
+    public function listEvents(EntityManagerInterface $em): JsonResponse
+    {
+        $events = $em->getRepository(InventoryEvent::class)->findBy([], ['eventTimestamp' => 'ASC']);
+        $data = [];
+        foreach ($events as $event) {
+            $data[] = [
+                'id' => $event->getId(),
+                'product_id' => $event->getProduct() ? $event->getProduct()->getId() : null,
+                'event_type' => $event->getEventType(),
+                'quantity' => (float) $event->getQuantity(),
+                'reference_doc' => $event->getReferenceDoc(),
+                'user_id' => $event->getUserId(),
+                'previous_hash' => $event->getPreviousHash(),
+                'current_hash' => $event->getCurrentHash(),
+                'timestamp' => $event->getEventTimestamp()->format(\DateTimeInterface::ATOM),
+            ];
+        }
+        return $this->json($data);
+    }
+
+    #[Route('/api/inventory/predict', name: 'api_inventory_predict', methods: ['GET'])]
+    public function predict(AiConsultantService $aiService, EntityManagerInterface $em): JsonResponse
+    {
+        // 1. Retrieve all Ledger event history sorted chronologically
+        $events = $em->getRepository(InventoryEvent::class)->findBy([], ['eventTimestamp' => 'ASC']);
+        
+        $ledgerData = [];
+        foreach ($events as $event) {
+            $ledgerData[] = [
+                'id' => $event->getId(),
+                'product_id' => $event->getProduct() ? $event->getProduct()->getId() : null,
+                'event_type' => $event->getEventType(),
+                'quantity' => (float) $event->getQuantity(),
+                'reference_doc' => $event->getReferenceDoc(),
+                'user_id' => $event->getUserId(),
+                'previous_hash' => $event->getPreviousHash(),
+                'current_hash' => $event->getCurrentHash(),
+                'timestamp' => $event->getEventTimestamp()->format(\DateTimeInterface::ATOM),
+            ];
+        }
+
+        $ledgerJson = json_encode($ledgerData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+        // 2. Define the prompt using Heredoc syntax to avoid manual escaping and to structure the query
+        $prompt = <<<PROMPT
+Actúa como un Auditor Senior de Sistemas Logísticos. 
+Analiza el siguiente historial de transacciones de inventario (Ledger). 
+Tu objetivo es:
+1. Verificar si la cadena de hashes SHA-256 es consistente (si el hash actual de un bloque coincide con el hash anterior del siguiente).
+2. Identificar cualquier anomalía en los flujos de inventario (ej: despachos sin entrada previa o cantidades negativas ilógicas).
+3. Detectar patrones de rotación para predecir la demanda de los próximos 15 días.
+
+Historial de transacciones (Ledger):
+{$ledgerJson}
+
+Responde ÚNICAMENTE en formato JSON estructurado. No agregues bloques de código markdown, texto explicativo ni formato adicional. El JSON debe cumplir exactamente con la siguiente estructura:
+{
+  "estado_integridad": "OK o ALTERADO",
+  "anomalias_detectadas": ["descripción de anomalías si existen"],
+  "prediccion_demanda": [
+     {
+        "producto_id": "id_del_producto",
+        "proyeccion_15_dias": "cantidad",
+        "nivel_confianza": "porcentaje"
+     }
+  ]
+}
+PROMPT;
+
+        // 3. Query the AI service passing the dynamic prompt
+        $respuesta = $aiService->consultarPrediccion($prompt);
+        
+        // 4. Clean up potential markdown code blocks (```json ... ```) if included by the AI
+        $cleanResponse = trim($respuesta);
+        if (str_starts_with($cleanResponse, '```')) {
+            $cleanResponse = preg_replace('/^```(?:json)?|```$/m', '', $cleanResponse);
+            $cleanResponse = trim($cleanResponse);
+        }
+
+        $decodedData = json_decode($cleanResponse, true);
+
+        if ($decodedData === null) {
+            return $this->json([
+                'error' => 'La respuesta de la IA no pudo ser interpretada como un JSON válido.',
+                'raw_response' => $respuesta
+            ], 500);
+        }
+        
+        return $this->json($decodedData);
     }
 }

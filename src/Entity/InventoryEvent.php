@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Repository\InventoryEventRepository;
 
 #[ORM\Entity(repositoryClass: InventoryEventRepository::class)]
+#[ORM\Table(name: 'inventory_events')]
 class InventoryEvent
 {
     #[ORM\Id]
