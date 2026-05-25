@@ -228,12 +228,13 @@ class InventoryController extends AbstractController
 
         // 2. Define the prompt using Heredoc syntax to avoid manual escaping and to structure the query
         $prompt = <<<PROMPT
-Actúa como un Auditor Senior de Sistemas Logísticos. 
-Analiza el siguiente historial de transacciones de inventario (Ledger). 
+Actúa como un Auditor Senior de Sistemas Logísticos y Científico de Datos. 
+Analiza el siguiente historial inmutable de transacciones de inventario (Ledger). 
 Tu objetivo es:
 1. Verificar si la cadena de hashes SHA-256 es consistente (si el hash actual de un bloque coincide con el hash anterior del siguiente).
-2. Identificar cualquier anomalía en los flujos de inventario (ej: despachos sin entrada previa o cantidades negativas ilógicas).
-3. Detectar patrones de rotación para predecir la demanda de los próximos 15 días.
+2. Identificar cualquier anomalía en los flujos de inventario (ej: despachos sin entrada previa, cantidades ilógicas, o posibles manipulaciones).
+3. Detectar patrones de rotación para predecir la demanda de los próximos 15 días, estableciendo la tendencia general y el nivel de riesgo de quiebre de stock.
+4. Generar alertas críticas si el inventario actual proyectado es peligrosamente bajo o hay exceso.
 
 Historial de transacciones (Ledger):
 {$ledgerJson}
@@ -241,12 +242,15 @@ Historial de transacciones (Ledger):
 Responde ÚNICAMENTE en formato JSON estructurado. No agregues bloques de código markdown, texto explicativo ni formato adicional. El JSON debe cumplir exactamente con la siguiente estructura:
 {
   "estado_integridad": "OK o ALTERADO",
-  "anomalias_detectadas": ["descripción de anomalías si existen"],
+  "anomalias_detectadas": ["descripción de anomalías si existen, o arreglo vacío"],
+  "alertas_criticas": ["alertas sobre quiebre de stock inminente, exceso de inventario o movimientos sospechosos"],
   "prediccion_demanda": [
      {
         "producto_id": "id_del_producto",
-        "proyeccion_15_dias": "cantidad",
-        "nivel_confianza": "porcentaje"
+        "proyeccion_15_dias": "cantidad estimada",
+        "nivel_confianza": "porcentaje",
+        "tendencia": "ALZA, BAJA o ESTABLE",
+        "nivel_riesgo": "BAJO, MEDIO o ALTO"
      }
   ]
 }
