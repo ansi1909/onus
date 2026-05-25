@@ -39,6 +39,9 @@ class InventoryEvent
     #[ORM\Column(length: 64)]
     private ?string $currentHash = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $digitalSignature = null;
+
     public function __construct()
     {
         $this->eventTimestamp = new \DateTimeImmutable();
@@ -136,6 +139,18 @@ class InventoryEvent
     public function setCurrentHash(string $currentHash): static
     {
         $this->currentHash = $currentHash;
+
+        return $this;
+    }
+
+    public function getDigitalSignature(): ?string
+    {
+        return $this->digitalSignature;
+    }
+
+    public function setDigitalSignature(?string $digitalSignature): static
+    {
+        $this->digitalSignature = $digitalSignature;
 
         return $this;
     }

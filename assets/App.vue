@@ -13,21 +13,21 @@
             <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
               ONUS
             </h1>
-            <p class="text-xs text-slate-400 font-medium">Sistema Logístico Ledger Web3</p>
+            <p class="text-xs text-slate-400 font-medium">{{ $t("app.subtitle") }}</p>
           </div>
         </div>
         
         <div class="flex items-center gap-4">
           <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
             <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Ledger Activo & Verificado
+            {{ $t("app.ledger_active") }}
           </div>
           <button 
             @click="connectWallet" 
             class="px-4 py-2 text-sm font-semibold rounded-xl transition duration-300 transform active:scale-95"
             :class="walletConnected ? 'bg-slate-800 text-slate-200 border border-slate-700' : 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-lg shadow-cyan-500/15'"
           >
-            {{ walletConnected ? '0x71C...438f (Admin)' : 'Conectar Billetera' }}
+            {{ walletConnected ? walletAddress + ' (' + form.user_id + ')' : $t('app.connect_wallet') }}
           </button>
         </div>
       </div>
@@ -39,14 +39,13 @@
         <div class="absolute -right-16 -top-16 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl"></div>
         <div class="relative z-10 max-w-3xl">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-400/10 text-cyan-400 border border-cyan-400/25 mb-4">
-            Web3 Hashchain
+            {{ $t("app.hashchain_badge") }}
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-            Trazabilidad Criptográfica Inmutable de Inventario
+            {{ $t("app.main_heading") }}
           </h2>
           <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-            Cada movimiento de stock genera un bloque eslabonado mediante algoritmos SHA-256. 
-            Cualquier alteración en el historial invalida la cadena de bloques, garantizando auditorías infalibles y transparentes.
+            {{ $t("app.main_desc") }}
           </p>
         </div>
       </div>
@@ -54,39 +53,39 @@
       <!-- Quick Metrics Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="p-5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Algoritmo</span>
+          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">{{ $t("app.algorithm") }}</span>
           <div class="flex items-baseline gap-2 mt-2">
             <span class="text-2xl font-bold text-white">SHA-256</span>
           </div>
           <span class="text-xs text-emerald-400 font-medium mt-1 flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            Grado Militar / Seguro
+            {{ $t("app.military_grade") }}
           </span>
         </div>
 
         <div class="p-5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Total Bloques Ledger</span>
+          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">{{ $t("app.total_blocks") }}</span>
           <div class="flex items-baseline gap-2 mt-2">
             <span class="text-2xl font-bold text-white">{{ blocks.length }}</span>
           </div>
-          <span class="text-xs text-slate-500 mt-1">Historial sincronizado</span>
+          <span class="text-xs text-slate-500 mt-1">{{ $t("app.sync_history") }}</span>
         </div>
 
         <div class="p-5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Último Hash</span>
+          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">{{ $t("app.last_hash") }}</span>
           <div class="mt-2 font-mono text-xs text-cyan-400 truncate bg-slate-950 p-1.5 rounded border border-slate-800">
-            {{ lastHash ? lastHash : 'Esperando movimientos...' }}
+            {{ lastHash ? lastHash : $t('app.waiting_movements') }}
           </div>
-          <span class="text-xs text-slate-500 mt-1">Hash de cabecera actual</span>
+          <span class="text-xs text-slate-500 mt-1">{{ $t("app.current_header_hash") }}</span>
         </div>
 
         <div class="p-5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col justify-between">
-          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">Auditoría de Integridad</span>
+          <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">{{ $t("app.integrity_audit") }}</span>
           <div class="flex items-center gap-2 mt-2">
             <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <span class="text-sm font-bold text-emerald-400">Verificada (100% OK)</span>
+            <span class="text-sm font-bold text-emerald-400">{{ $t("app.verified_ok") }}</span>
           </div>
-          <span class="text-xs text-slate-500 mt-1">Sin discrepancias detectadas</span>
+          <span class="text-xs text-slate-500 mt-1">{{ $t("app.no_discrepancies") }}</span>
         </div>
       </div>
 
@@ -100,19 +99,19 @@
               <svg class="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Registrar Movimiento
+              {{ $t("app.register_movement") }}
             </h3>
 
             <form @submit.prevent="submitMovement" class="flex flex-col gap-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Producto (ID)</label>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ $t("app.product_id") }}</label>
                 <div class="relative">
                   <select 
                     v-model="form.product_id" 
                     required
                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 transition"
                   >
-                    <option value="" disabled>Selecciona un producto</option>
+                    <option value="" disabled>{{ $t("app.select_product") }}</option>
                     <option v-for="prod in products" :key="prod.id" :value="prod.id">
                       {{ prod.name }} (ID: {{ prod.id }})
                     </option>
@@ -122,20 +121,20 @@
 
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Tipo de Evento</label>
+                  <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ $t("app.event_type") }}</label>
                   <select 
                     v-model="form.event_type" 
                     required
                     class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500 transition"
                   >
-                    <option value="IN_STOCK">Entrada (IN)</option>
-                    <option value="OUT_DISPATCH">Despacho (OUT)</option>
-                    <option value="LOSS_DAMAGE">Pérdida/Daño</option>
+                    <option value="IN_STOCK">{{ $t("app.in_stock") }}</option>
+                    <option value="OUT_DISPATCH">{{ $t("app.out_dispatch") }}</option>
+                    <option value="LOSS_DAMAGE">{{ $t("app.loss_damage") }}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Cantidad</label>
+                  <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ $t("app.quantity") }}</label>
                   <input 
                     type="number" 
                     v-model.number="form.quantity" 
@@ -149,7 +148,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Documento de Referencia</label>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ $t("app.reference_doc") }}</label>
                 <input 
                   type="text" 
                   v-model="form.reference_doc" 
@@ -159,7 +158,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">ID del Operador</label>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ $t("app.operator_id") }}</label>
                 <input 
                   type="text" 
                   v-model="form.user_id" 
@@ -171,12 +170,12 @@
 
               <!-- Cryptographic Preview Card -->
               <div class="mt-2 p-4 rounded-xl bg-cyan-950/20 border border-cyan-800/30">
-                <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest block mb-1">Previsualización del Hash actual</span>
+                <span class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest block mb-1">{{ $t("app.hash_preview") }}</span>
                 <div class="font-mono text-xs text-slate-300 break-all select-all">
                   {{ localHashPreview }}
                 </div>
                 <div class="mt-2 text-[10px] text-cyan-500/80 font-medium">
-                  Fórmula: <code class="bg-slate-950 px-1 py-0.5 rounded">hash_anterior | prod_id | evento | cantidad</code>
+                  {{ $t("app.formula") }} <code class="bg-slate-950 px-1 py-0.5 rounded">hash_anterior | prod_id | evento | cantidad</code>
                 </div>
               </div>
 
@@ -189,7 +188,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span>{{ loading ? 'Firmando y Transmitiendo...' : 'Firmar y Enviar al Ledger' }}</span>
+                <span>{{ loading ? $t('app.signing_transmitting') : $t('app.sign_send_ledger') }}</span>
               </button>
             </form>
           </div>
@@ -213,7 +212,7 @@
                 <svg class="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                 </svg>
-                Auditoría Inteligente (IA)
+                {{ $t("app.ai_audit") }}
               </h3>
               <span class="text-[10px] font-bold bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-full border border-purple-500/20">
                 Gemini 2.5 Flash
@@ -221,7 +220,7 @@
             </div>
 
             <p class="text-slate-400 text-xs leading-relaxed">
-              Analiza en tiempo real la integridad de la cadena de hashes, detecta anomalías de stock y proyecta la demanda usando Inteligencia Artificial.
+              {{ $t("app.ai_desc") }}
             </p>
 
             <button 
@@ -234,7 +233,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              <span>{{ aiAuditLoading ? 'Ejecutando Auditoría...' : 'Ejecutar Auditoría e IA' }}</span>
+              <span>{{ aiAuditLoading ? $t('app.running_audit') : $t('app.run_audit') }}</span>
             </button>
 
             <!-- Loading Skeleton/Progress -->
@@ -250,20 +249,20 @@
               <div class="p-4 rounded-xl border flex flex-col gap-2"
                    :class="aiAuditResult.estado_integridad === 'OK' ? 'bg-emerald-950/15 border-emerald-500/25' : 'bg-rose-950/15 border-rose-500/25'">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Integridad de Hashchain:</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $t("app.hashchain_integrity") }}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-xs font-black tracking-wider uppercase border"
                         :class="aiAuditResult.estado_integridad === 'OK' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30 animate-pulse'">
                     {{ aiAuditResult.estado_integridad }}
                   </span>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                  {{ aiAuditResult.estado_integridad === 'OK' ? 'La cadena criptográfica es consistente. Todos los hashes anteriores coinciden perfectamente con los bloques subsiguientes.' : 'Se han detectado posibles alteraciones en la secuencia criptográfica de bloques.' }}
+                  {{ aiAuditResult.estado_integridad === 'OK' ? $t('app.hashchain_ok_desc') : $t('app.hashchain_error_desc') }}
                 </p>
               </div>
 
               <!-- Anomalies -->
               <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-850">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Anomalías Detectadas:</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">{{ $t("app.anomalies_detected") }}</span>
                 
                 <div v-if="aiAuditResult.anomalias_detectadas && aiAuditResult.anomalias_detectadas.length > 0" class="flex flex-col gap-2">
                   <div v-for="(anomalia, index) in aiAuditResult.anomalias_detectadas" :key="index" class="text-xs text-rose-400 flex items-start gap-2">
@@ -278,13 +277,13 @@
                   <svg class="h-4 w-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span>No se encontraron anomalías en los flujos de stock.</span>
+                  <span>{{ $t("app.no_anomalies") }}</span>
                 </div>
               </div>
 
               <!-- Demand Projections -->
               <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-850 flex flex-col gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Predicción de Demanda (15 Días):</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">{{ $t("app.demand_prediction") }}</span>
                 
                 <div class="flex flex-col gap-3 mt-1">
                   <template v-if="Array.isArray(aiAuditResult.prediccion_demanda)">
@@ -294,7 +293,7 @@
                         <span class="text-cyan-400 font-extrabold">{{ pred.proyeccion_15_dias }}</span>
                       </div>
                       <div class="flex items-center justify-between text-[10px] text-slate-500">
-                        <span>Confianza:</span>
+                        <span>{{ $t("app.confidence") }}</span>
                         <span class="font-bold text-purple-400">{{ pred.nivel_confianza }}</span>
                       </div>
                       <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
@@ -309,7 +308,7 @@
                         <span class="text-cyan-400 font-extrabold">{{ aiAuditResult.prediccion_demanda.proyeccion_15_dias }}</span>
                       </div>
                       <div class="flex items-center justify-between text-[10px] text-slate-500">
-                        <span>Confianza:</span>
+                        <span>{{ $t("app.confidence") }}</span>
                         <span class="font-bold text-purple-400">{{ aiAuditResult.prediccion_demanda.nivel_confianza }}</span>
                       </div>
                       <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
@@ -330,10 +329,10 @@
               <svg class="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
-              Cadena de Bloques del Ledger
+              {{ $t("app.ledger_blockchain") }}
             </h3>
             <button @click="resetChain" class="text-xs font-semibold text-slate-400 hover:text-cyan-400 transition">
-              Reiniciar Cadena
+              {{ $t("app.reset_chain") }}
             </button>
           </div>
 
@@ -345,7 +344,7 @@
             >
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-slate-500 uppercase">BLOQUE #{{ blocks.length - idx }}</span>
+                  <span class="text-xs font-bold text-slate-500 uppercase">{{ $t("app.block") }} #{{ blocks.length - idx }}</span>
                   <span class="text-[10px] font-semibold bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded-full border border-cyan-500/20">
                     {{ block.event_type }}
                   </span>
@@ -357,21 +356,21 @@
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-950/40 p-3 rounded-xl border border-slate-850">
                 <div>
-                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Producto</span>
+                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ $t("app.product_id") }}</span>
                   <span class="text-xs font-semibold text-slate-200">{{ getProductName(block.product_id) }}</span>
                 </div>
                 <div>
-                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Cantidad</span>
+                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ $t("app.quantity") }}</span>
                   <span class="text-xs font-bold" :class="block.event_type === 'IN_STOCK' ? 'text-emerald-400' : 'text-rose-400'">
                     {{ block.event_type === 'IN_STOCK' ? '+' : '-' }}{{ block.quantity }}
                   </span>
                 </div>
                 <div>
-                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Operador</span>
+                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ $t("app.operator_id") }}</span>
                   <span class="text-xs font-semibold text-slate-200">{{ block.user_id }}</span>
                 </div>
                 <div>
-                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Referencia</span>
+                  <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ $t("app.reference_doc") }}</span>
                   <span class="text-xs font-semibold text-slate-400">{{ block.reference_doc || '-' }}</span>
                 </div>
               </div>
@@ -379,11 +378,11 @@
               <!-- Cryptographic Hashes Link -->
               <div class="flex flex-col gap-1.5 font-mono text-[11px] bg-slate-950/80 p-3 rounded-xl border border-slate-850">
                 <div class="flex items-center gap-2 text-slate-400">
-                  <span class="text-[9px] font-bold uppercase tracking-wider shrink-0 text-slate-500">Hash Anterior:</span>
+                  <span class="text-[9px] font-bold uppercase tracking-wider shrink-0 text-slate-500">{{ $t("app.previous_hash") }}</span>
                   <span class="truncate" :title="block.previous_hash">{{ block.previous_hash }}</span>
                 </div>
                 <div class="flex items-center gap-2 text-cyan-400">
-                  <span class="text-[9px] font-bold uppercase tracking-wider shrink-0 text-cyan-500">Hash Actual:</span>
+                  <span class="text-[9px] font-bold uppercase tracking-wider shrink-0 text-cyan-500">{{ $t("app.current_hash") }}</span>
                   <span class="truncate font-semibold" :title="block.current_hash">{{ block.current_hash }}</span>
                 </div>
               </div>
@@ -396,8 +395,8 @@
               <svg class="h-12 w-12 text-slate-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              <p class="font-medium text-sm">No hay bloques registrados en el Ledger</p>
-              <p class="text-xs text-slate-600 mt-1">Registra un movimiento en la izquierda para comenzar la cadena.</p>
+              <p class="font-medium text-sm">{{ $t("app.no_blocks_ledger") }}</p>
+              <p class="text-xs text-slate-600 mt-1">{{ $t("app.register_to_start") }}</p>
             </div>
           </div>
         </div>
@@ -407,10 +406,10 @@
     <!-- Footer -->
     <footer class="border-t border-slate-800 bg-slate-900/30 py-6 mt-12">
       <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p>&copy; 2026 ONUS Logistics Inc. Validado mediante CryptoLedgerService.</p>
+        <p>{{ $t("app.footer_copy") }}</p>
         <p class="flex items-center gap-1">
           <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-          SHA-256 Chain Secured
+          {{ $t("app.secured_chain") }}
         </p>
       </div>
     </footer>
@@ -419,8 +418,13 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const walletConnected = ref(false);
+const walletAddress = ref('');
+const walletPublicKey = ref(null);
 const loading = ref(false);
 
 const alert = ref({
@@ -477,13 +481,26 @@ const fetchData = async () => {
     }
   } catch (err) {
     console.error('Error fetching ledger data:', err);
-    showAlert('danger', 'Error de Carga', 'No se pudieron sincronizar los datos del Ledger desde la base de datos.');
+    showAlert('danger', t('app.error_loading'), t('app.error_sync_ledger'));
   }
 };
 
 onMounted(() => {
   fetchData();
+  checkExistingWallet();
 });
+
+const checkExistingWallet = () => {
+  const publicPem = localStorage.getItem('onus_wallet_pub_pem');
+  if (publicPem) {
+    // Extract a fake address from the PEM string
+    const b64 = publicPem.replace(/-----.*?-----/g, '').replace(/\n/g, '');
+    const address = '0x' + b64.substring(10, 14) + '...' + b64.substring(b64.length - 4);
+    walletConnected.value = true;
+    walletAddress.value = address;
+    walletPublicKey.value = publicPem;
+  }
+};
 
 // Helper to get last block hash
 const lastHash = computed(() => {
@@ -527,8 +544,72 @@ const localHashPreview = computed(() => {
 });
 
 // Handlers
-const connectWallet = () => {
-  walletConnected.value = !walletConnected.value;
+const connectWallet = async () => {
+  if (walletConnected.value) {
+    // Optionally disconnect (not implemented for MVP)
+    return;
+  }
+  
+  loading.value = true;
+  alert.value.show = false;
+  try {
+    let privateJwk = localStorage.getItem('onus_wallet_priv_v2');
+    let publicPem = localStorage.getItem('onus_wallet_pub_pem');
+    
+    if (!privateJwk || !publicPem) {
+      // Generate ECDSA key pair with window.crypto.subtle
+      const keyPair = await window.crypto.subtle.generateKey(
+        { name: "ECDSA", namedCurve: "P-256" },
+        true, // extractable
+        ["sign", "verify"]
+      );
+      
+      const exportedPriv = await window.crypto.subtle.exportKey("jwk", keyPair.privateKey);
+      privateJwk = JSON.stringify(exportedPriv);
+      
+      // Export Public Key as SPKI and format as PEM
+      const exportedPubSpki = await window.crypto.subtle.exportKey("spki", keyPair.publicKey);
+      const spkiArray = Array.from(new Uint8Array(exportedPubSpki));
+      const spkiB64 = btoa(String.fromCharCode.apply(null, spkiArray));
+      publicPem = `-----BEGIN PUBLIC KEY-----\n${spkiB64.match(/.{1,64}/g).join('\n')}\n-----END PUBLIC KEY-----`;
+      
+      // Secure local storage (for demo purposes)
+      localStorage.setItem('onus_wallet_priv_v2', privateJwk);
+      localStorage.setItem('onus_wallet_pub_pem', publicPem);
+    }
+    
+    // Obtain "address" from the PEM format
+    const b64 = publicPem.replace(/-----.*?-----/g, '').replace(/\n/g, '');
+    const address = '0x' + b64.substring(10, 14) + '...' + b64.substring(b64.length - 4);
+    
+    // Identity Registration: send public key to backend
+    const userId = form.value.user_id;
+    const response = await fetch('/api/wallet/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        public_key: publicPem
+      })
+    });
+    
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error((errData.error && t('app.' + errData.error)) || t('app.identity_register_fail'));
+    }
+    
+    walletConnected.value = true;
+    walletAddress.value = address;
+    walletPublicKey.value = publicPem;
+    
+    showAlert('success', t('app.wallet_connected'), t('app.wallet_verified'));
+    
+  } catch (error) {
+    console.error("Error conectando billetera:", error);
+    showAlert('danger', t('app.wallet_error'), error.message);
+  } finally {
+    loading.value = false;
+  }
 };
 
 const getProductName = (id) => {
@@ -548,7 +629,7 @@ const resetChain = () => {
 
 const submitMovement = async () => {
   if (!form.value.product_id) {
-    showAlert('danger', 'Error de Validación', 'Por favor selecciona un producto.');
+    showAlert('danger', t('app.validation_error'), t('app.select_product_err'));
     return;
   }
 
@@ -556,12 +637,42 @@ const submitMovement = async () => {
   alert.value.show = false;
 
   try {
+    const rawPayload = `producto=${form.value.product_id}|cantidad=${form.value.quantity}|evento=${form.value.event_type}`;
+    
+    // Retrieve private key
+    const privateJwkStr = localStorage.getItem('onus_wallet_priv_v2');
+    if (!privateJwkStr) {
+        throw new Error(t('app.wallet_error') + ": Billetera no conectada.");
+    }
+
+    const importedPrivKey = await window.crypto.subtle.importKey(
+        "jwk",
+        JSON.parse(privateJwkStr),
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign"]
+    );
+
+    const encoder = new TextEncoder();
+    const dataToSign = encoder.encode(rawPayload);
+
+    const signatureBuffer = await window.crypto.subtle.sign(
+        { name: "ECDSA", hash: { name: "SHA-256" } },
+        importedPrivKey,
+        dataToSign
+    );
+
+    const signatureArray = Array.from(new Uint8Array(signatureBuffer));
+    const signatureBase64 = btoa(String.fromCharCode.apply(null, signatureArray));
+
     const payload = {
       product_id: form.value.product_id,
       event_type: form.value.event_type,
       quantity: form.value.quantity,
       reference_doc: form.value.reference_doc || null,
-      user_id: form.value.user_id
+      user_id: form.value.user_id,
+      digital_signature: signatureBase64,
+      raw_payload: rawPayload
     };
 
     const response = await fetch('/api/inventory/movement', {
@@ -575,7 +686,7 @@ const submitMovement = async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || 'Ocurrió un error al enviar el movimiento.');
+      throw new Error(data.error || t('app.movement_send_error'));
     }
 
     // Sync from database
@@ -583,8 +694,8 @@ const submitMovement = async () => {
     
     showAlert(
       'success', 
-      '¡Bloque Confirmado!', 
-      `Movimiento registrado en Ledger con éxito.<br><strong>ID Evento:</strong> ${data.event_id}<br><strong>Nuevo Stock:</strong> ${data.new_stock} unidades.`
+      t('app.block_confirmed'), 
+      `\${t('app.movement_registered')}<br><strong>\${t('app.event_id')}</strong> ${data.event_id}<br><strong>\${t('app.new_stock')}</strong> ${data.new_stock} \${t('app.units')}`
     );
 
     // Reset form fields except operator
@@ -593,7 +704,7 @@ const submitMovement = async () => {
     form.value.quantity = 10;
 
   } catch (err) {
-    showAlert('danger', 'Error de Ledger', err.message);
+    showAlert('danger', t('app.ledger_error'), err.message);
   } finally {
     loading.value = false;
   }
@@ -614,7 +725,7 @@ const runAiAudit = async () => {
   try {
     const res = await fetch('/api/inventory/predict');
     if (!res.ok) {
-      throw new Error('Error al ejecutar la auditoría de IA.');
+      throw new Error(t('app.ai_audit_error'));
     }
     aiAuditResult.value = await res.json();
   } catch (err) {

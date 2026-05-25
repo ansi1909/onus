@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\InventoryEvent;
 use App\Entity\CurrentStockSnapshot;
 use App\Entity\Product;
+use App\Entity\User;
 use App\Service\CryptoLedgerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Uid\Uuid;
 use App\Service\AiConsultantService;
+use Psr\Log\LoggerInterface;
 
 class InventoryController extends AbstractController
 {
@@ -20,7 +22,8 @@ class InventoryController extends AbstractController
     public function registerMovement(
         Request $request,
         EntityManagerInterface $em,
-        CryptoLedgerService $cryptoService
+        CryptoLedgerService $cryptoService,
+        LoggerInterface $logger
     ): JsonResponse {
         // 1. Receive and decode the JSON from the frontend (Vue)
         $data = json_decode($request->getContent(), true);
@@ -35,6 +38,7 @@ class InventoryController extends AbstractController
         $quantity = (float) $data['quantity'];
         $userId = $data['user_id'];
         $referenceDoc = $data['reference_doc'] ?? null;
+        $digitalSignature = $data['digital_signature'] ?? null;
 
         // 2. Start Transaction (If anything fails, no partial data is saved)
         $em->getConnection()->beginTransaction();
@@ -44,6 +48,53 @@ class InventoryController extends AbstractController
             $product = $em->getRepository(Product::class)->find($productId);
             if (!$product) {
                 throw new \Exception('El producto no existe en el catálogo.');
+            }
+
+            $user = $em->getRepository(User::class)->find($userId);
+            if (!$user || !$user->getPublicKey()) {
+                throw new \Exception('crypto_missing_wallet', 403);
+            }
+
+            $digitalSignature = $data['digital_signature'] ?? null;
+            if (!$digitalSignature) {
+                throw new \Exception('crypto_missing_signature', 403);
+            }
+
+            $rawQuantity = $data['quantity'];
+            $expectedPayload = sprintf('producto=%s|cantidad=%s|evento=%s', $productId, $rawQuantity, $eventType);
+
+            $rawSignature = base64_decode($digitalSignature);
+            if (strlen($rawSignature) !== 64) {
+                throw new \Exception('crypto_invalid_length', 403);
+            }
+            
+            $r = ltrim(substr($rawSignature, 0, 32), "\x00");
+            $s = ltrim(substr($rawSignature, 32, 32), "\x00");
+            if (ord($r[0]) & 0x80) $r = "\x00" . $r;
+            if (ord($s[0]) & 0x80) $s = "\x00" . $s;
+            
+            $derSignature = "\x30" . chr(4 + strlen($r) + strlen($s)) 
+                          . "\x02" . chr(strlen($r)) . $r 
+                          . "\x02" . chr(strlen($s)) . $s;
+
+            $isValid = openssl_verify(
+                $expectedPayload,
+                $derSignature,
+                $user->getPublicKey(),
+                OPENSSL_ALGO_SHA256
+            );
+
+            if ($isValid !== 1) {
+                // Registrar el ataque
+                $logger->alert('🚨 ALERTA DE SEGURIDAD: Intento de manipulación de inventario detectado.', [
+                    'user_id' => $userId,
+                    'product_id' => $productId,
+                    'tampered_quantity' => $rawQuantity,
+                    'event_type' => $eventType,
+                    'ip_address' => $request->getClientIp(),
+                    'expected_payload' => $expectedPayload
+                ]);
+                throw new \Exception('crypto_invalid_signature', 403);
             }
 
             // 4. Get the hash of the LAST event (The blockchain)
@@ -66,6 +117,9 @@ class InventoryController extends AbstractController
             $event->setUserId($userId);
             $event->setPreviousHash($previousHash);
             $event->setCurrentHash($currentHash);
+            if ($digitalSignature) {
+                $event->setDigitalSignature($digitalSignature);
+            }
 
             $em->persist($event);
 
@@ -106,7 +160,8 @@ class InventoryController extends AbstractController
         } catch (\Exception $e) {
             // If there is any error (e.g. database down), rollback the changes
             $em->getConnection()->rollBack();
-            return $this->json(['error' => $e->getMessage()], 500);
+            $statusCode = $e->getCode() === 403 ? 403 : 500;
+            return $this->json(['error' => $e->getMessage()], $statusCode);
         }
     }
 
