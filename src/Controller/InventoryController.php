@@ -204,24 +204,62 @@ class InventoryController extends AbstractController
     }
 
     #[Route('/api/inventory/predict', name: 'api_inventory_predict', methods: ['GET'])]
-    public function predict(AiConsultantService $aiService, EntityManagerInterface $em): JsonResponse
+    public function predict(AiConsultantService $aiService, CryptoLedgerService $cryptoService, EntityManagerInterface $em): JsonResponse
     {
         // 1. Retrieve all Ledger event history sorted chronologically
         $events = $em->getRepository(InventoryEvent::class)->findBy([], ['eventTimestamp' => 'ASC']);
         
         $ledgerData = [];
+        $estadoIntegridad = 'OK';
+        $detallesIntegridad = [];
+        $lastHashByProduct = [];
+        $alteredBlockIds = [];
+        $blockNumber = 1;
+
         foreach ($events as $event) {
+            $prodId = $event->getProduct() ? (string)$event->getProduct()->getId() : null;
+            $qty = (float) $event->getQuantity();
+            $tipoEvento = $event->getEventType();
+            
+            // Verificación matemática de la cadena por producto
+            $expectedPrevHash = isset($lastHashByProduct[$prodId]) 
+                ? $lastHashByProduct[$prodId] 
+                : hash('sha256', 'GENESIS_HASH_' . $prodId);
+                
+            if ($event->getPreviousHash() !== $expectedPrevHash) {
+                $estadoIntegridad = 'ALTERADO';
+                $detallesIntegridad[] = "Cadena rota en el Bloque #{$blockNumber} (ID {$event->getId()}) para producto {$prodId}.";
+                if (!in_array($event->getId(), $alteredBlockIds)) {
+                    $alteredBlockIds[] = $event->getId();
+                }
+            }
+            
+            // Verificación matemática estricta del hash actual (detecta cambios de cantidad retroactivos)
+            $calculatedHash = $cryptoService->generarHashActual($event->getPreviousHash(), $prodId, $tipoEvento, $qty);
+            
+            if ($event->getCurrentHash() !== $calculatedHash) {
+                $estadoIntegridad = 'ALTERADO';
+                $detallesIntegridad[] = "Manipulación de datos detectada en el Bloque #{$blockNumber} (ID {$event->getId()}). El hash matemático SHA-256 no coincide con los datos guardados.";
+                if (!in_array($event->getId(), $alteredBlockIds)) {
+                    $alteredBlockIds[] = $event->getId();
+                }
+            }
+            
+            $lastHashByProduct[$prodId] = $event->getCurrentHash();
+
             $ledgerData[] = [
                 'id' => $event->getId(),
-                'product_id' => $event->getProduct() ? $event->getProduct()->getId() : null,
-                'event_type' => $event->getEventType(),
-                'quantity' => (float) $event->getQuantity(),
+                'product_id' => $prodId,
+                'event_type' => $tipoEvento,
+                'quantity' => $qty,
                 'reference_doc' => $event->getReferenceDoc(),
                 'user_id' => $event->getUserId(),
                 'previous_hash' => $event->getPreviousHash(),
                 'current_hash' => $event->getCurrentHash(),
                 'timestamp' => $event->getEventTimestamp()->format(\DateTimeInterface::ATOM),
             ];
+            
+            $blockNumber++;
         }
 
         $ledgerJson = json_encode($ledgerData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -231,17 +269,15 @@ class InventoryController extends AbstractController
 Actúa como un Auditor Senior de Sistemas Logísticos y Científico de Datos. 
 Analiza el siguiente historial inmutable de transacciones de inventario (Ledger). 
 Tu objetivo es:
-1. Verificar si la cadena de hashes SHA-256 es consistente (si el hash actual de un bloque coincide con el hash anterior del siguiente).
-2. Identificar cualquier anomalía en los flujos de inventario (ej: despachos sin entrada previa, cantidades ilógicas, o posibles manipulaciones).
-3. Detectar patrones de rotación para predecir la demanda de los próximos 15 días, estableciendo la tendencia general y el nivel de riesgo de quiebre de stock.
-4. Generar alertas críticas si el inventario actual proyectado es peligrosamente bajo o hay exceso.
+1. Identificar cualquier anomalía en los flujos de inventario (ej: despachos sin entrada previa, cantidades ilógicas, o posibles manipulaciones operativas).
+2. Detectar patrones de rotación para predecir la demanda de los próximos 15 días, estableciendo la tendencia general y el nivel de riesgo de quiebre de stock.
+3. Generar alertas críticas si el inventario actual proyectado es peligrosamente bajo o hay exceso.
 
 Historial de transacciones (Ledger):
 {$ledgerJson}
 
 Responde ÚNICAMENTE en formato JSON estructurado. No agregues bloques de código markdown, texto explicativo ni formato adicional. El JSON debe cumplir exactamente con la siguiente estructura:
 {
-  "estado_integridad": "OK o ALTERADO",
   "anomalias_detectadas": ["descripción de anomalías si existen, o arreglo vacío"],
   "alertas_criticas": ["alertas sobre quiebre de stock inminente, exceso de inventario o movimientos sospechosos"],
   "prediccion_demanda": [
@@ -275,6 +311,14 @@ PROMPT;
             ], 500);
         }
         
+        // 5. Inyectamos los resultados de la validación matemática estricta hecha en PHP
+        $decodedData['estado_integridad'] = $estadoIntegridad;
+        if ($estadoIntegridad === 'ALTERADO') {
+            // Unimos las alertas de seguridad matemáticas con las anomalías operativas de la IA
+            $decodedData['anomalias_detectadas'] = array_merge($detallesIntegridad, $decodedData['anomalias_detectadas'] ?? []);
+            $decodedData['bloques_alterados'] = $alteredBlockIds;
+        }
+
         return $this->json($decodedData);
     }
 }
